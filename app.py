@@ -8,7 +8,10 @@ from pydantic import BaseModel, Field
 app = FastAPI(
     title="Sentiment Classification Microservice",
     description="Predicts whether a text review has positive or negative sentiment.",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json"
 )
 
 MODEL_PATH = Path(__file__).parent / "sentiment_model.joblib"
@@ -46,6 +49,20 @@ def predict_sentiment(review: ReviewInput):
     confidence = float(np.max(probabilities))
 
     return {
+        "prediction": prediction,
+        "confidence": round(confidence, 4)
+    }
+
+@app.get("/sample")
+def sample_prediction():
+    text = "The movie was excellent and I really enjoyed it."
+    predicted_label = int(model.predict([text])[0])
+    prediction = "positive" if predicted_label == 1 else "negative"
+    probabilities = model.predict_proba([text])[0]
+    confidence = float(np.max(probabilities))
+
+    return {
+        "input": text,
         "prediction": prediction,
         "confidence": round(confidence, 4)
     }
